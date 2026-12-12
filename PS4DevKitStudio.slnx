@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Studio.App/Studio.App.csproj" />
     <Project Path="src/Studio.Core/Studio.Core.csproj" />
+    <Project Path="src/Studio.Application/Studio.Application.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Studio.Core.Tests/Studio.Core.Tests.csproj" />

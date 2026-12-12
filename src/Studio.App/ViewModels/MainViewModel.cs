@@ -1,5 +1,6 @@
-
 using CommunityToolkit.Mvvm.ComponentModel;
+using Studio.Application.Platforms.Contracts;
+using Studio.Application.Platforms.Services;
 using Studio.Core.Platforms.Providers;
 using Studio.Core.Platforms.Registry;
 using System.Collections.ObjectModel;
@@ -14,23 +15,24 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial string StatusMessage { get; set; } =
-        "Platform registry initialized.";
+        "Platform catalog initialized.";
 
     public ObservableCollection<PlatformItemViewModel> Platforms { get; } = [];
 
     public MainViewModel()
     {
         var registry = new PlatformRegistry();
-
         registry.Register(new WindowsHostProvider());
 
-        foreach (var provider in registry.GetAll())
+        IPlatformCatalog platformCatalog = new PlatformCatalog(registry);
+        var platforms = platformCatalog.GetAll();
+
+        foreach (var descriptor in platforms)
         {
-            Platforms.Add(
-                new PlatformItemViewModel(provider.Descriptor));
+            Platforms.Add(new PlatformItemViewModel(descriptor));
         }
 
         StatusMessage =
-            $"{registry.Count} platform provider registered.";
+            $"{platforms.Count} platform provider registered.";
     }
 }
