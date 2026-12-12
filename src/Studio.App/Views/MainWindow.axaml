@@ -1,0 +1,170 @@
+
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Studio.App.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="1000"
+        d:DesignHeight="700"
+        x:Class="Studio.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="PS4 DevKit Studio"
+        Width="1000"
+        Height="700"
+        MinWidth="800"
+        MinHeight="550">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*" Background="#171A21">
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Background="#222733"
+                Padding="24,18">
+            <StackPanel Spacing="6">
+                <TextBlock Text="PS4 DevKit Studio"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="White"/>
+
+                <TextBlock Text="Multiplatform Development Environment"
+                           FontSize="13"
+                           Foreground="#AAB4C5"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main Content -->
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="24" Spacing="22">
+
+                <!-- System Status -->
+                <Border Background="#252D3A"
+                        CornerRadius="8"
+                        Padding="18">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="SYSTEM STATUS"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="#91A4C2"/>
+
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   FontSize="18"
+                                   Foreground="#75D6A0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Platform List -->
+                <StackPanel Spacing="14">
+
+                    <TextBlock Text="REGISTERED PLATFORMS"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="White"/>
+
+                    <ItemsControl ItemsSource="{Binding Platforms}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlatformItemViewModel">
+
+                                <Border Background="#252D3A"
+                                        CornerRadius="8"
+                                        Padding="20"
+                                        Margin="0,0,0,12">
+
+                                    <StackPanel Spacing="14">
+
+                                        <!-- Name and Readiness -->
+                                        <Grid ColumnDefinitions="*,Auto">
+
+                                            <StackPanel Grid.Column="0"
+                                                        Spacing="4">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="21"
+                                                           FontWeight="Bold"
+                                                           Foreground="White"/>
+
+                                                <TextBlock Text="{Binding Manufacturer}"
+                                                           FontSize="13"
+                                                           Foreground="#AAB4C5"/>
+                                            </StackPanel>
+
+                                            <Border Grid.Column="1"
+                                                    Background="#245B43"
+                                                    CornerRadius="5"
+                                                    Padding="10,7"
+                                                    VerticalAlignment="Center">
+
+                                                <TextBlock Text="{Binding ReadinessText}"
+                                                           Foreground="#8BE0B0"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="12"/>
+                                            </Border>
+
+                                        </Grid>
+
+                                        <Border Height="1"
+                                                Background="#3A4658"/>
+
+                                        <!-- Description -->
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="DESCRIPTION"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Foreground="#91A4C2"/>
+
+                                            <TextBlock Text="{Binding Description}"
+                                                       FontSize="14"
+                                                       Foreground="White"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+
+                                        <!-- Capabilities -->
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="SUPPORTED CAPABILITIES"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Foreground="#91A4C2"/>
+
+                                            <TextBlock Text="{Binding CapabilitiesText}"
+                                                       FontSize="14"
+                                                       Foreground="#75D6A0"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+
+                                    </StackPanel>
+                                </Border>
+
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </StackPanel>
+
+                <!-- About -->
+                <Border Background="#252D3A"
+                        CornerRadius="8"
+                        Padding="18">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="ABOUT"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="#91A4C2"/>
+
+                        <TextBlock Text="Local-first multiplatform development environment."
+                                   Foreground="White"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock Text="Platform capabilities and readiness are reported according to verified implementation status."
+                                   Foreground="#AAB4C5"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+</Window>

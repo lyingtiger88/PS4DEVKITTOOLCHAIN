@@ -12,3 +12,19 @@ __pycache__/
 *.a
 *.so
 *.sb
+
+# .NET build outputs
+**/bin/
+**/obj/
+
+# IDE files
+.vs/
+.idea/
+*.user
+*.suo
+
+# Test results
+**/TestResults/
+
+# Local application data
+**/AppData/
