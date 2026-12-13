@@ -39,7 +39,10 @@ public partial class App : Avalonia.Application
             services.AddSingleton<IPlatformCatalog, PlatformCatalog>();
 
             services.AddSingleton<IToolCatalog, DefaultToolCatalog>();
-            services.AddSingleton<IToolchainDetector, PathToolchainDetector>();
+            services.AddSingleton<IToolchainSearchPathStore, JsonToolchainSearchPathStore>();
+            services.AddSingleton<IToolchainDetector>(provider =>
+                new PathToolchainDetector(
+                    provider.GetRequiredService<IToolchainSearchPathStore>()));
             services.AddSingleton<IToolVersionProbe, ProcessToolVersionProbe>();
             services.AddSingleton<IToolchainInspectionService, ToolchainInspectionService>();
 
