@@ -84,18 +84,58 @@ public sealed class ProcessToolVersionProbe : IToolVersionProbe
             catch (OperationCanceledException) when (timeoutSource.IsCancellationRequested)
             {
                 TryKill(process);
-                await process.WaitForExitAsync(CancellationToken.None);
-                var timedOutOutput = await standardOutputTask;
-                var timedOutError = await standardErrorTask;
+
+                using var terminationSource = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                try
+                {
+                    await process.WaitForExitAsync(terminationSource.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Do not wait indefinitely if the operating system cannot terminate the process.
+                }
+
+                var terminationConfirmed = false;
+                try
+                {
+                    terminationConfirmed = process.HasExited;
+                }
+                catch (InvalidOperationException)
+                {
+                    // The process state is no longer available.
+                }
+
+                var timedOutOutput = string.Empty;
+                var timedOutError = string.Empty;
+
+                if (terminationConfirmed)
+                {
+                    try
+                    {
+                        await Task.WhenAll(standardOutputTask, standardErrorTask)
+                            .WaitAsync(TimeSpan.FromSeconds(1));
+                        timedOutOutput = standardOutputTask.Result;
+                        timedOutError = standardErrorTask.Result;
+                    }
+                    catch (TimeoutException)
+                    {
+                        // Output collection is also bounded after process termination.
+                    }
+                }
+
                 stopwatch.Stop();
+
+                var message = $"Version probe exceeded the {definition.Timeout.TotalMilliseconds:0} ms timeout.";
+                if (!terminationConfirmed)
+                    message += " Process termination could not be confirmed within 2 seconds.";
 
                 return new ToolVersionProbeResult(
                     ToolVersionProbeStatus.TimedOut,
                     null,
-                    timedOutOutput,
-                    timedOutError,
+                    timedOutOutput.Trim(),
+                    timedOutError.Trim(),
                     stopwatch.Elapsed,
-                    $"Version probe exceeded the {definition.Timeout.TotalMilliseconds:0} ms timeout.");
+                    message);
             }
 
             var output = await standardOutputTask;
