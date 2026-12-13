@@ -60,7 +60,7 @@ public sealed class BuildExecutionServiceTests
             Guid.NewGuid().ToString("N"));
         var enteredRunner = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        var releaseRunner = new TaskCompletionSource(
+        var releaseRunner = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously);
 
         var runner = new FakeCMakeProcessRunner(async (_, _, _, cancellationToken) =>
