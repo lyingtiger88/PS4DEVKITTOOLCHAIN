@@ -4,6 +4,8 @@ using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Studio.App.ViewModels;
 using Studio.App.Views;
+using Studio.Application.Builds.Contracts;
+using Studio.Application.Builds.Services;
 using Studio.Application.Platforms.Contracts;
 using Studio.Application.Platforms.Services;
 using Studio.Application.Toolchains.Contracts;
@@ -11,6 +13,7 @@ using Studio.Application.Toolchains.Services;
 using Studio.Core.Platforms.Models;
 using Studio.Core.Platforms.Providers;
 using Studio.Core.Platforms.Registry;
+using Studio.Infrastructure.Builds;
 using Studio.Infrastructure.Toolchains;
 
 namespace Studio.App;
@@ -45,6 +48,10 @@ public partial class App : Avalonia.Application
                     provider.GetRequiredService<IToolchainSearchPathStore>()));
             services.AddSingleton<IToolVersionProbe, ProcessToolVersionProbe>();
             services.AddSingleton<IToolchainInspectionService, ToolchainInspectionService>();
+
+            services.AddSingleton<CMakeBuildPlanFactory>();
+            services.AddSingleton<ICMakeProcessRunner, ProcessCMakeRunner>();
+            services.AddSingleton<IBuildExecutionService, BuildExecutionService>();
 
             services.AddTransient<MainViewModel>();
 
