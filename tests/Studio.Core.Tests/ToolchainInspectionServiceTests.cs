@@ -43,7 +43,7 @@ public sealed class ToolchainInspectionServiceTests
         Assert.Equal(2, results.Count);
         Assert.Single(probe.Definitions);
         Assert.Equal("/usr/bin/git", probe.Definitions[0].ExecutablePath);
-        Assert.Equal(["--version"], probe.Definitions[0].Arguments);
+        Assert.Equal(new[] { "--version" }, probe.Definitions[0].Arguments);
         Assert.Equal(TimeSpan.FromSeconds(3), probe.Definitions[0].Timeout);
         Assert.NotNull(results[0].VersionProbe);
         Assert.Null(results[1].VersionProbe);
@@ -57,9 +57,9 @@ public sealed class ToolchainInspectionServiceTests
         var tools = catalog.GetAll();
 
         Assert.Equal(
-            ["git", "dotnet", "cmake", "ninja", "clang"],
+            new[] { "git", "dotnet", "cmake", "ninja", "clang" },
             tools.Select(tool => tool.Id));
-        Assert.All(tools, tool => Assert.Equal(["--version"], tool.VersionArguments));
+        Assert.All(tools, tool => Assert.Equal(new[] { "--version" }, tool.VersionArguments));
         Assert.All(tools, tool => Assert.Equal(TimeSpan.FromSeconds(5), tool.VersionTimeout));
     }
 
