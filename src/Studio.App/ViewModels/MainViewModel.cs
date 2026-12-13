@@ -38,6 +38,8 @@ public partial class MainViewModel : ViewModelBase
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
             .InformationalVersion ?? "0.0.0-unknown";
 
+    public string AppVersionLabel => $"Version {AppVersion}";
+
     public ObservableCollection<string> CustomSearchPaths { get; } = [];
 
     public ObservableCollection<PlatformItemViewModel> Platforms { get; } = [];
