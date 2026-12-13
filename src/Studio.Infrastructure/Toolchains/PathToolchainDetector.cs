@@ -12,6 +12,15 @@ public sealed class PathToolchainDetector : IToolchainDetector
     private readonly string _path;
     private readonly string[] _windowsExtensions;
     private readonly string[] _additionalSearchDirectories;
+    private readonly IToolchainSearchPathStore? _searchPathStore;
+
+    public PathToolchainDetector(IToolchainSearchPathStore searchPathStore)
+    {
+        _searchPathStore = searchPathStore ?? throw new ArgumentNullException(nameof(searchPathStore));
+        _path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        _additionalSearchDirectories = [];
+        _windowsExtensions = GetWindowsExtensions();
+    }
 
     public PathToolchainDetector()
         : this(Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
@@ -30,19 +39,24 @@ public sealed class PathToolchainDetector : IToolchainDetector
             .Distinct(PathComparer)
             .ToArray();
 
-        _windowsExtensions = OperatingSystem.IsWindows()
-            ? (Environment.GetEnvironmentVariable("PATHEXT") ?? ".COM;.EXE;.BAT;.CMD")
-                .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            : [];
+        _windowsExtensions = GetWindowsExtensions();
     }
 
-    public Task<IReadOnlyList<ToolDetectionResult>> DetectAsync(
+    public async Task<IReadOnlyList<ToolDetectionResult>> DetectAsync(
         IReadOnlyCollection<ToolDefinition> tools,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(tools);
 
         var pathDirectories = SplitDirectories(_path);
+        var savedDirectories = _searchPathStore is null
+            ? []
+            : await _searchPathStore.GetPathsAsync(cancellationToken);
+        var additionalDirectories = _additionalSearchDirectories
+            .Concat(savedDirectories)
+            .Where(Directory.Exists)
+            .Distinct(PathComparer)
+            .ToArray();
         var results = new List<ToolDetectionResult>(tools.Count);
 
         foreach (var tool in tools)
@@ -67,7 +81,7 @@ public sealed class PathToolchainDetector : IToolchainDetector
 
             var knownDirectories = GetKnownInstallDirectories(tool.Id);
             var searchDirectories = knownDirectories
-                .Concat(_additionalSearchDirectories)
+                .Concat(additionalDirectories)
                 .Where(Directory.Exists)
                 .Distinct(PathComparer)
                 .ToArray();
@@ -93,8 +107,15 @@ public sealed class PathToolchainDetector : IToolchainDetector
             }
         }
 
-        return Task.FromResult<IReadOnlyList<ToolDetectionResult>>(results);
+        return results;
     }
+
+
+    private static string[] GetWindowsExtensions() =>
+        OperatingSystem.IsWindows()
+            ? (Environment.GetEnvironmentVariable("PATHEXT") ?? ".COM;.EXE;.BAT;.CMD")
+                .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            : [];
 
     private static StringComparer PathComparer =>
         OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
