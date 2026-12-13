@@ -29,6 +29,10 @@
                 <TextBlock Text="Multiplatform Development Environment"
                            FontSize="13"
                            Foreground="#AAB4C5"/>
+
+                <TextBlock Text="{Binding AppVersion, StringFormat='Version {0}'}"
+                           FontSize="11"
+                           Foreground="#91A4C2"/>
             </StackPanel>
         </Border>
 
