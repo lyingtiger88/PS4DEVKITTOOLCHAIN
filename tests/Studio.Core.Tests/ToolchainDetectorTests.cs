@@ -66,6 +66,64 @@ public class ToolchainDetectorTests
             () => detector.DetectAsync(null!));
     }
 
+
+    [Fact]
+    public async Task DetectAsync_ShouldFindExecutableInAdditionalSearchDirectory()
+    {
+        var directory = CreateTemporaryDirectory();
+
+        try
+        {
+            var executableName = OperatingSystem.IsWindows() ? "custom-tool.exe" : "custom-tool";
+            var executablePath = Path.Combine(directory, executableName);
+            await File.WriteAllTextAsync(executablePath, string.Empty);
+
+            var detector = new PathToolchainDetector(
+                string.Empty,
+                new[] { directory });
+            var tools = new[]
+            {
+                new ToolDefinition("custom", "Custom Tool", ["custom-tool"])
+            };
+
+            var result = Assert.Single(await detector.DetectAsync(tools));
+
+            Assert.True(result.IsFound);
+            Assert.Equal("Custom search location", result.DiscoverySource);
+            Assert.Equal(
+                Path.GetFullPath(executablePath),
+                Path.GetFullPath(result.ExecutablePath!));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DetectAsync_ShouldReportPathAsDiscoverySource()
+    {
+        var directory = CreateTemporaryDirectory();
+
+        try
+        {
+            var executableName = OperatingSystem.IsWindows() ? "path-tool.exe" : "path-tool";
+            await File.WriteAllTextAsync(Path.Combine(directory, executableName), string.Empty);
+
+            var detector = new PathToolchainDetector(directory);
+            var result = Assert.Single(await detector.DetectAsync(new[]
+            {
+                new ToolDefinition("path", "Path Tool", ["path-tool"])
+            }));
+
+            Assert.Equal("PATH", result.DiscoverySource);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(
