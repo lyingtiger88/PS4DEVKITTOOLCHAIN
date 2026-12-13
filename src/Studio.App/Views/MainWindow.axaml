@@ -177,6 +177,13 @@
                                             <Expander Header="Details"
                                                       Foreground="#AAB4C5">
                                                 <StackPanel Spacing="6" Margin="0,8,0,0">
+                                                    <TextBlock Text="DISCOVERY SOURCE"
+                                                               FontSize="10"
+                                                               FontWeight="Bold"
+                                                               Foreground="#91A4C2"/>
+                                                    <TextBlock Text="{Binding DiscoverySource}"
+                                                               FontSize="11"
+                                                               Foreground="#AAB4C5"/>
                                                     <TextBlock Text="EXECUTABLE"
                                                                FontSize="10"
                                                                FontWeight="Bold"
