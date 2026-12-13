@@ -26,7 +26,14 @@ public class ToolchainDetectorTests
 
             var result = Assert.Single(results);
             Assert.True(result.IsFound);
-            Assert.Equal(executablePath, result.ExecutablePath);
+            Assert.NotNull(result.ExecutablePath);
+            Assert.True(
+                string.Equals(
+                    Path.GetFullPath(executablePath),
+                    Path.GetFullPath(result.ExecutablePath),
+                    OperatingSystem.IsWindows()
+                        ? StringComparison.OrdinalIgnoreCase
+                        : StringComparison.Ordinal));
         }
         finally
         {
