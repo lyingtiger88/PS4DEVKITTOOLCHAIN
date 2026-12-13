@@ -144,10 +144,56 @@
                                     Padding="14,9"/>
                         </Grid>
 
-                        <TextBlock Text="The inspection checks executables available in PATH and queries their reported versions. It does not validate SDK licenses or target-device readiness."
+                        <TextBlock Text="The inspection checks PATH, known installation folders, and your saved custom search paths. It queries reported versions but does not validate SDK licenses or target-device readiness."
                                    FontSize="12"
                                    Foreground="#AAB4C5"
                                    TextWrapping="Wrap"/>
+
+
+                        <Border Background="#1D2430"
+                                CornerRadius="6"
+                                Padding="14">
+                            <StackPanel Spacing="9">
+                                <TextBlock Text="CUSTOM SEARCH PATHS"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           Foreground="#91A4C2"/>
+                                <TextBlock Text="Add an existing folder that contains tool executables. Changes are saved for your Windows user."
+                                           FontSize="12"
+                                           Foreground="#AAB4C5"
+                                           TextWrapping="Wrap"/>
+                                <TextBox Text="{Binding CustomSearchPathInput}"
+                                         Watermark="Example: D:\DevTools\Ninja"
+                                         HorizontalAlignment="Stretch"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Add folder"
+                                            Command="{Binding AddCustomSearchPathCommand}"
+                                            Padding="12,7"/>
+                                    <Button Content="Remove folder"
+                                            Command="{Binding RemoveCustomSearchPathCommand}"
+                                            Padding="12,7"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding SearchPathStatusMessage}"
+                                           FontSize="11"
+                                           Foreground="#AAB4C5"
+                                           TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding CustomSearchPaths}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#252D3A"
+                                                    CornerRadius="4"
+                                                    Padding="8"
+                                                    Margin="0,0,0,5">
+                                                <TextBlock Text="{Binding .}"
+                                                           FontSize="11"
+                                                           Foreground="White"
+                                                           TextWrapping="Wrap"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
 
                         <ItemsControl ItemsSource="{Binding Toolchains}">
                             <ItemsControl.ItemTemplate>
