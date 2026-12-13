@@ -129,6 +129,14 @@ public sealed class BuildExecutionService : IBuildExecutionService
         {
             if (lockAcquired)
                 directoryLock!.Release();
+
+            if (status is BuildExecutionStatus.Succeeded
+                or BuildExecutionStatus.Failed
+                or BuildExecutionStatus.Cancelled)
+            {
+                ReportProgress(progress, new BuildProgress(
+                    buildId, status, Message: message));
+            }
         }
 
         BuildExecutionReport CreateReport() =>
