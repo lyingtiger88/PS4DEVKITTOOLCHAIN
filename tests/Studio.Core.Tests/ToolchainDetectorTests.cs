@@ -90,9 +90,13 @@ public class ToolchainDetectorTests
 
             Assert.True(result.IsFound);
             Assert.Equal("Custom search location", result.DiscoverySource);
-            Assert.Equal(
-                Path.GetFullPath(executablePath),
-                Path.GetFullPath(result.ExecutablePath!));
+            Assert.True(
+                string.Equals(
+                    Path.GetFullPath(executablePath),
+                    Path.GetFullPath(result.ExecutablePath!),
+                    OperatingSystem.IsWindows()
+                        ? StringComparison.OrdinalIgnoreCase
+                        : StringComparison.Ordinal));
         }
         finally
         {
