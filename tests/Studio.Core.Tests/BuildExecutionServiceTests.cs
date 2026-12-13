@@ -41,13 +41,15 @@ public sealed class BuildExecutionServiceTests
         var runner = new FakeCMakeProcessRunner((_, _, _, _) =>
             Task.FromResult(new BuildProcessResult(17)));
         var service = CreateService(runner);
+        var progress = new RecordingProgress<BuildProgress>();
 
-        var report = await service.ExecuteAsync(CreateConfiguration());
+        var report = await service.ExecuteAsync(CreateConfiguration(), progress);
 
         Assert.Equal(BuildExecutionStatus.Failed, report.Status);
         Assert.Equal(17, report.ConfigureExitCode);
         Assert.Null(report.BuildExitCode);
         Assert.Single(runner.Invocations);
+        Assert.Contains(progress.Items, item => item.Status == BuildExecutionStatus.Failed);
         Assert.Contains("configure failed", report.Message!, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -76,7 +78,9 @@ public sealed class BuildExecutionServiceTests
         await enteredRunner.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         using var cancellation = new CancellationTokenSource();
-        var secondBuild = service.ExecuteAsync(configuration, cancellationToken: cancellation.Token);
+        var secondProgress = new RecordingProgress<BuildProgress>();
+        var secondBuild = service.ExecuteAsync(
+            configuration, secondProgress, cancellation.Token);
         cancellation.Cancel();
 
         var secondReport = await secondBuild;
@@ -84,6 +88,8 @@ public sealed class BuildExecutionServiceTests
         var firstReport = await firstBuild;
 
         Assert.Equal(BuildExecutionStatus.Cancelled, secondReport.Status);
+        Assert.Contains(secondProgress.Items,
+            item => item.Status == BuildExecutionStatus.Cancelled);
         Assert.Equal(BuildExecutionStatus.Succeeded, firstReport.Status);
         Assert.Equal(2, runner.Invocations.Count);
     }
