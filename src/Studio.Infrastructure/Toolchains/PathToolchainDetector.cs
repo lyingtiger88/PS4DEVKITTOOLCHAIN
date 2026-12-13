@@ -49,8 +49,8 @@ public sealed class PathToolchainDetector : IToolchainDetector
         ArgumentNullException.ThrowIfNull(tools);
 
         var pathDirectories = SplitDirectories(_path);
-        var savedDirectories = _searchPathStore is null
-            ? []
+        IReadOnlyList<string> savedDirectories = _searchPathStore is null
+            ? Array.Empty<string>()
             : await _searchPathStore.GetPathsAsync(cancellationToken);
         var additionalDirectories = _additionalSearchDirectories
             .Concat(savedDirectories)
