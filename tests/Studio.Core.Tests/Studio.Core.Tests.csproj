@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Studio.Core\Studio.Core.csproj" />
     <ProjectReference Include="..\..\src\Studio.Application\Studio.Application.csproj" />
+    <ProjectReference Include="..\..\src\Studio.Infrastructure\Studio.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
