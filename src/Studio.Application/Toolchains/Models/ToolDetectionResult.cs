@@ -5,5 +5,6 @@ public sealed record ToolDetectionResult(
     string DisplayName,
     bool IsFound,
     string? ExecutablePath,
-    string Message
+    string Message,
+    string DiscoverySource = "Unknown"
 );
