@@ -128,6 +128,39 @@ public class ToolchainDetectorTests
         }
     }
 
+
+    [Fact]
+    public async Task DetectAsync_ShouldUsePersistedCustomSearchPaths()
+    {
+        var root = CreateTemporaryDirectory();
+        var toolsDirectory = Directory.CreateDirectory(Path.Combine(root, "custom-tools")).FullName;
+        var settingsFile = Path.Combine(root, "settings.json");
+
+        try
+        {
+            var executableName = OperatingSystem.IsWindows() ? "persisted-tool.exe" : "persisted-tool";
+            var executablePath = Path.Combine(toolsDirectory, executableName);
+            await File.WriteAllTextAsync(executablePath, string.Empty);
+
+            var store = new JsonToolchainSearchPathStore(settingsFile);
+            await store.AddPathAsync(toolsDirectory);
+
+            var detector = new PathToolchainDetector(store);
+            var result = Assert.Single(await detector.DetectAsync(new[]
+            {
+                new ToolDefinition("persisted", "Persisted Tool", ["persisted-tool"])
+            }));
+
+            Assert.True(result.IsFound);
+            Assert.Equal("Custom search location", result.DiscoverySource);
+            Assert.True(File.Exists(result.ExecutablePath));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(
