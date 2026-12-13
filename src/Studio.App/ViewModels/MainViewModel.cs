@@ -1,8 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Studio.Application.Platforms.Contracts;
-using Studio.Application.Platforms.Services;
-using Studio.Core.Platforms.Providers;
-using Studio.Core.Platforms.Registry;
 using System.Collections.ObjectModel;
 
 namespace Studio.App.ViewModels;
@@ -19,12 +16,10 @@ public partial class MainViewModel : ViewModelBase
 
     public ObservableCollection<PlatformItemViewModel> Platforms { get; } = [];
 
-    public MainViewModel()
+    public MainViewModel(IPlatformCatalog platformCatalog)
     {
-        var registry = new PlatformRegistry();
-        registry.Register(new WindowsHostProvider());
+        ArgumentNullException.ThrowIfNull(platformCatalog);
 
-        IPlatformCatalog platformCatalog = new PlatformCatalog(registry);
         var platforms = platformCatalog.GetAll();
 
         foreach (var descriptor in platforms)
@@ -32,7 +27,6 @@ public partial class MainViewModel : ViewModelBase
             Platforms.Add(new PlatformItemViewModel(descriptor));
         }
 
-        StatusMessage =
-            $"{platforms.Count} platform provider registered.";
+        StatusMessage = $"{platforms.Count} platform provider registered.";
     }
 }
