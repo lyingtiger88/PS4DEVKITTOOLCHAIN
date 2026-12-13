@@ -166,7 +166,7 @@
                                                            Text="{Binding Status}"
                                                            FontSize="12"
                                                            FontWeight="SemiBold"
-                                                           Foreground="#75D6A0"/>
+                                                           Foreground="{Binding StatusBrush}"/>
                                             </Grid>
 
                                             <TextBlock Text="{Binding Version}"
@@ -174,10 +174,23 @@
                                                        Foreground="White"
                                                        TextWrapping="Wrap"/>
 
-                                            <TextBlock Text="{Binding ExecutablePath}"
-                                                       FontSize="11"
-                                                       Foreground="#91A4C2"
-                                                       TextWrapping="Wrap"/>
+                                            <Expander Header="Details"
+                                                      Foreground="#AAB4C5">
+                                                <StackPanel Spacing="6" Margin="0,8,0,0">
+                                                    <TextBlock Text="EXECUTABLE"
+                                                               FontSize="10"
+                                                               FontWeight="Bold"
+                                                               Foreground="#91A4C2"/>
+                                                    <TextBlock Text="{Binding ExecutablePath}"
+                                                               FontSize="11"
+                                                               Foreground="#AAB4C5"
+                                                               TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Details}"
+                                                               FontSize="11"
+                                                               Foreground="#AAB4C5"
+                                                               TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Expander>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
