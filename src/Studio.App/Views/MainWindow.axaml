@@ -30,7 +30,7 @@
                            FontSize="13"
                            Foreground="#AAB4C5"/>
 
-                <TextBlock Text="{Binding AppVersion, StringFormat='Version {0}'}"
+                <TextBlock Text="{Binding AppVersionLabel}"
                            FontSize="11"
                            Foreground="#91A4C2"/>
             </StackPanel>
