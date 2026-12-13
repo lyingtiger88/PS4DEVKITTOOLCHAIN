@@ -58,14 +58,14 @@ public sealed class BuildExecutionServiceTests
             Path.GetTempPath(),
             "StudioBuildExecutionTests",
             Guid.NewGuid().ToString("N"));
-        var enteredRunner = new TaskCompletionSource(
+        var enteredRunner = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseRunner = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
 
         var runner = new FakeCMakeProcessRunner(async (_, _, _, cancellationToken) =>
         {
-            enteredRunner.TrySetResult();
+            enteredRunner.TrySetResult(true);
             await releaseRunner.Task.WaitAsync(cancellationToken);
             return new BuildProcessResult(0);
         });
@@ -80,7 +80,7 @@ public sealed class BuildExecutionServiceTests
         cancellation.Cancel();
 
         var secondReport = await secondBuild;
-        releaseRunner.TrySetResult();
+        releaseRunner.TrySetResult(true);
         var firstReport = await firstBuild;
 
         Assert.Equal(BuildExecutionStatus.Cancelled, secondReport.Status);
