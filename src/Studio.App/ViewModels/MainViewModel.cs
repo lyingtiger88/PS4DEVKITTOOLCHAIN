@@ -4,6 +4,7 @@ using Studio.Application.Platforms.Contracts;
 using Studio.Application.Toolchains.Contracts;
 using Studio.Application.Toolchains.Models;
 using System.Collections.ObjectModel;
+using System.Reflection;
 
 namespace Studio.App.ViewModels;
 
@@ -31,6 +32,11 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     private string searchPathStatusMessage = "Custom search paths are stored for the current Windows user.";
+
+    public string AppVersion { get; } =
+        typeof(MainViewModel).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion ?? "0.0.0-unknown";
 
     public ObservableCollection<string> CustomSearchPaths { get; } = [];
 
