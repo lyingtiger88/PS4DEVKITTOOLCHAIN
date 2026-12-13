@@ -15,6 +15,7 @@ public sealed class ToolchainItemViewModel
     public IBrush StatusBrush { get; }
     public string Version { get; }
     public string ExecutablePath { get; }
+    public string DiscoverySource { get; }
     public string Details { get; }
 
     public ToolchainItemViewModel(ToolchainInspectionItem item)
@@ -23,6 +24,7 @@ public sealed class ToolchainItemViewModel
 
         Name = item.Detection.DisplayName;
         ExecutablePath = item.Detection.ExecutablePath ?? "Not available";
+        DiscoverySource = item.Detection.DiscoverySource;
 
         if (!item.Detection.IsFound)
         {
